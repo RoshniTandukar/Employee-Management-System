@@ -1,0 +1,7 @@
+B001,David Tan,CEO,45,Kuala Lumpur,15000,david.tan@company.com,boss123
+M001,Sarah Lee,HR Manager,35,Petaling Jaya,8000,sarah.lee@company.com,mgr456
+E001,Ahmad Razif,Software Engineer,28,Kuala Lumpur,5500,ahmad.razif@company.com,pass123
+E002,Priya Nair,UI/UX Designer,25,Petaling Jaya,4800,priya.nair@company.com,priya456
+E003,James Lim,Data Analyst,30,Shah Alam,5200,james.lim@company.com,james789
+E004,Nurul Ain,Frontend Developer,26,Cyberjaya,4900,nurul.ain@company.com,nurul321
+E005,Rajan Kumar,Backend Developer,32,Subang Jaya,6000,rajan.kumar@company.com,rajan654

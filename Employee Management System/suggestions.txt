@@ -1,0 +1,5 @@
+E001,Ahmad Razif,2026-03-19 09:15,Weekly team sync meetings every Monday would be helpful.
+E002,Priya Nair,2026-03-19 10:45,Standing desks would improve employee health and productivity.
+E004,Nurul Ain,2026-03-19 11:30,A buddy system for new employees would help them settle faster.
+E003,James Lim,2026-03-19 14:15,A quiet zone in the office would help during deep work sessions.
+E005,Rajan Kumar,2026-03-19 15:00,The cafeteria menu should offer healthier meal options.

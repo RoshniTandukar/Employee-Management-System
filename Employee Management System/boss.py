@@ -1,0 +1,380 @@
+# Your Full Name
+# Your TP Number
+
+import os
+import datetime
+
+EMPLOYEE_FILE   = "employee.txt"
+ENQUIRY_FILE    = "enquiries.txt"
+SUGGESTION_FILE = "suggestions.txt"
+
+# ─── DISPLAY ───────────────────────────────────────────────────
+
+def divider():
+    print("=" * 45)
+
+def header(title):
+    divider()
+    print(f"   {title.upper()}")
+    divider()
+
+def pause():
+    input("\nPress Enter to continue...")
+
+# ─── FILE ──────────────────────────────────────────────────────
+
+def load_employees():
+    records = []
+    if os.path.exists(EMPLOYEE_FILE):
+        with open(EMPLOYEE_FILE, "r") as f:
+            for line in f:
+                data = line.strip().split(",")
+                if len(data) == 8:
+                    records.append(data)
+    return records
+
+def save_employees(records):
+    with open(EMPLOYEE_FILE, "w") as f:
+        for record in records:
+            f.write(",".join(record) + "\n")
+
+# ─── VALIDATION ────────────────────────────────────────────────
+
+def get_valid_name(current=""):
+    while True:
+        label = f" [{current}]" if current else ""
+        value = input(f"  Name{label}: ").strip()
+        if not value and current:
+            return current
+        if not value:
+            print("  [!] Name cannot be empty.")
+        elif not all(c.isalpha() or c.isspace() for c in value):
+            print("  [!] Name must contain letters only.")
+        elif len(value) < 2:
+            print("  [!] Name is too short.")
+        else:
+            return value
+
+def get_valid_age(current=""):
+    while True:
+        label = f" [{current}]" if current else ""
+        value = input(f"  Age{label}: ").strip()
+        if not value and current:
+            return current
+        if not value.isdigit():
+            print("  [!] Age must be a number.")
+        elif not 18 <= int(value) <= 65:
+            print("  [!] Age must be between 18 and 65.")
+        else:
+            return value
+
+def get_valid_address(current=""):
+    while True:
+        label = f" [{current}]" if current else ""
+        value = input(f"  Address{label}: ").strip()
+        if not value and current:
+            return current
+        if not value:
+            print("  [!] Address cannot be empty.")
+        elif value.isdigit():
+            print("  [!] Address cannot be numbers only.")
+        elif len(value) < 5:
+            print("  [!] Address is too short.")
+        else:
+            return value
+
+def get_valid_email(current=""):
+    while True:
+        label = f" [{current}]" if current else ""
+        value = input(f"  Email{label}: ").strip()
+        if not value and current:
+            return current
+        if "@" not in value or "." not in value.split("@")[-1]:
+            print("  [!] Invalid email. Example: name@company.com")
+        else:
+            return value
+
+def get_valid_salary(current=""):
+    while True:
+        label = f" [{current}]" if current else ""
+        value = input(f"  Salary{label}: ").strip()
+        if not value and current:
+            return current
+        if not value.isdigit():
+            print("  [!] Salary must be a number.")
+        elif int(value) <= 0:
+            print("  [!] Salary must be greater than 0.")
+        else:
+            return value
+
+def get_valid_designation(current=""):
+    while True:
+        label = f" [{current}]" if current else ""
+        value = input(f"  Designation{label}: ").strip()
+        if not value and current:
+            return current
+        if not value:
+            print("  [!] Designation cannot be empty.")
+        elif value.isdigit():
+            print("  [!] Designation cannot be numbers only.")
+        else:
+            return value
+
+def get_valid_password():
+    while True:
+        value = input("  Password (min 6, letters + numbers): ").strip()
+        if len(value) < 6:
+            print("  [!] Password must be at least 6 characters.")
+        elif value.isdigit():
+            print("  [!] Password cannot be numbers only.")
+        elif value.isalpha():
+            print("  [!] Password must contain at least one number.")
+        else:
+            return value
+
+# ─── GENERATE ID ───────────────────────────────────────────────
+
+def generate_id(prefix):
+    records = load_employees()
+    same    = [r for r in records if r[0].startswith(prefix)]
+    if not same:
+        return f"{prefix}001"
+    last_id = same[-1][0]
+    number  = int(last_id[len(prefix):]) + 1
+    return f"{prefix}{number:03d}"
+
+# ─── DISPLAY RECORD ────────────────────────────────────────────
+
+def display_record(r):
+    print(f"  ID          : {r[0]}")
+    print(f"  Name        : {r[1]}")
+    print(f"  Designation : {r[2]}")
+    print(f"  Age         : {r[3]}")
+    print(f"  Address     : {r[4]}")
+    print(f"  Salary      : RS {r[5]}")
+    print(f"  Email       : {r[6]}")
+    divider()
+
+# ─── LOGIN ─────────────────────────────────────────────────────
+
+def boss_login():
+    attempts = 0
+    header("Boss Login")
+
+    while attempts < 3:
+        print(f"\n  Attempt {attempts + 1} of 3")
+        email    = input("  Email    : ").strip()
+        password = input("  Password : ").strip()
+
+        if not email or not password:
+            print("  [!] Email and password cannot be empty.")
+            attempts += 1
+            continue
+
+        for record in load_employees():
+            if record[0].startswith("B"):
+                if record[6].lower() == email.lower() and record[7] == password:
+                    print(f"\n  Welcome, {record[1]}!")
+                    pause()
+                    boss_menu(record)
+                    return
+
+        attempts += 1
+        if attempts < 3:
+            print(f"  [!] Wrong credentials. {3 - attempts} attempt(s) left.")
+
+    header("Access Denied")
+    print("  Too many failed attempts. System terminated.")
+    exit()
+
+# ─── MENU ──────────────────────────────────────────────────────
+
+def boss_menu(boss):
+    while True:
+        header(f"Boss Menu  |  {boss[1]}")
+        print("  1.  Add Manager")
+        print("  2.  Add Employee")
+        print("  3.  View All Managers")
+        print("  4.  View All Employees")
+        print("  5.  Search Manager")
+        print("  6.  Search Employee")
+        print("  7.  Delete Manager")
+        print("  8.  Delete Employee")
+        print("  9.  Edit My Profile")
+        print("  10. Logout")
+        divider()
+        choice = input("  Enter choice (1-10): ").strip()
+
+        if   choice == "1":  add_person("M", "Manager")
+        elif choice == "2":  add_person("E", "Employee")
+        elif choice == "3":  view_all("M", "All Managers")
+        elif choice == "4":  view_all("E", "All Employees")
+        elif choice == "5":  search("M", "Manager")
+        elif choice == "6":  search("E", "Employee")
+        elif choice == "7":  delete("M", "Manager")
+        elif choice == "8":  delete("E", "Employee")
+        elif choice == "9":  boss = edit_profile(boss)
+        elif choice == "10":
+            print(f"\n  Goodbye, {boss[1]}!")
+            divider()
+            break
+        else:
+            print("  [!] Invalid choice. Enter 1 to 10.")
+            pause()
+
+# ─── ADD MANAGER / EMPLOYEE ────────────────────────────────────
+
+def add_person(prefix, role):
+    header(f"Add {role}")
+    new_id = generate_id(prefix)
+    print(f"  {role} ID : {new_id} (auto generated)\n")
+
+    name     = get_valid_name()
+    desig    = get_valid_designation()
+    age      = get_valid_age()
+    address  = get_valid_address()
+    salary   = get_valid_salary()
+    email    = get_valid_email()
+    password = get_valid_password()
+
+    for r in load_employees():
+        if r[6].lower() == email.lower():
+            print(f"  [!] Email already exists. {role} not added.")
+            pause()
+            return
+
+    record = [new_id, name, desig, age, address, salary, email, password]
+    with open(EMPLOYEE_FILE, "a") as f:
+        f.write(",".join(record) + "\n")
+
+    print(f"\n  [✓] {role} {name} added! ID: {new_id}")
+    pause()
+
+# ─── VIEW ALL ──────────────────────────────────────────────────
+
+def view_all(prefix, title):
+    header(title)
+    records = [r for r in load_employees() if r[0].startswith(prefix)]
+
+    if not records:
+        print("  No records found.")
+        pause()
+        return
+
+    for r in records:
+        display_record(r)
+
+    print(f"  Total: {len(records)} record(s) found.")
+    pause()
+
+# ─── SEARCH ────────────────────────────────────────────────────
+
+def search(prefix, role):
+    header(f"Search {role}")
+    print("  1. Search by Name")
+    print("  2. Search by ID")
+    print("  3. Search by Email")
+    divider()
+    choice = input("  Enter choice (1-3): ").strip()
+
+    all_records = [r for r in load_employees() if r[0].startswith(prefix)]
+
+    if   choice == "1":
+        keyword = input("  Enter name  : ").strip().lower()
+        results = [r for r in all_records if keyword in r[1].lower()]
+    elif choice == "2":
+        keyword = input("  Enter ID    : ").strip().upper()
+        results = [r for r in all_records if r[0] == keyword]
+    elif choice == "3":
+        keyword = input("  Enter email : ").strip().lower()
+        results = [r for r in all_records if keyword in r[6].lower()]
+    else:
+        print("  [!] Invalid choice.")
+        pause()
+        return
+
+    if not results:
+        print(f"\n  [!] No {role} found.")
+        pause()
+        return
+
+    print(f"\n  {len(results)} result(s) found:")
+    divider()
+    for r in results:
+        display_record(r)
+    pause()
+
+# ─── DELETE ────────────────────────────────────────────────────
+
+def delete(prefix, role):
+    header(f"Delete {role}")
+    print("  1. Delete by Name")
+    print("  2. Delete by ID")
+    print("  3. Delete by Email")
+    divider()
+    choice = input("  Enter choice (1-3): ").strip()
+
+    all_records = [r for r in load_employees() if r[0].startswith(prefix)]
+
+    if   choice == "1":
+        keyword = input("  Enter name  : ").strip().lower()
+        matches = [r for r in all_records if keyword in r[1].lower()]
+    elif choice == "2":
+        keyword = input("  Enter ID    : ").strip().upper()
+        matches = [r for r in all_records if r[0] == keyword]
+    elif choice == "3":
+        keyword = input("  Enter email : ").strip().lower()
+        matches = [r for r in all_records if keyword in r[6].lower()]
+    else:
+        print("  [!] Invalid choice.")
+        pause()
+        return
+
+    if not matches:
+        print(f"\n  [!] No {role} found.")
+        pause()
+        return
+
+    print(f"\n  {role} found:")
+    divider()
+    for r in matches:
+        display_record(r)
+
+    confirm = input("  Confirm delete? (yes/no): ").strip().lower()
+    if confirm != "yes":
+        print("  [!] Delete cancelled.")
+        pause()
+        return
+
+    all_data = load_employees()
+    updated  = [r for r in all_data if r not in matches]
+    save_employees(updated)
+    print(f"\n  [✓] {role} deleted successfully!")
+    pause()
+
+# ─── EDIT PROFILE ──────────────────────────────────────────────
+
+def edit_profile(boss):
+    header("Edit My Profile")
+    print("  Press Enter to keep current value\n")
+
+    new_name  = get_valid_name(boss[1])
+    new_age   = get_valid_age(boss[3])
+    new_addr  = get_valid_address(boss[4])
+    new_email = get_valid_email(boss[6])
+
+    records = load_employees()
+    for r in records:
+        if r[0] == boss[0]:
+            r[1] = new_name
+            r[3] = new_age
+            r[4] = new_addr
+            r[6] = new_email
+            boss  = r
+            break
+
+    save_employees(records)
+    print("\n  [✓] Profile updated successfully!")
+    pause()
+    return boss
+
